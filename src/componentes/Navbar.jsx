@@ -1,114 +1,155 @@
-// Asegúrate de que tienes ESTAS importaciones:
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom'; // AÑADE useNavigate
 import { 
   FaBrain, 
   FaChartLine, 
   FaCalendarAlt, 
   FaUser,
   FaBars,
-  FaTimes 
-} from "react-icons/fa";  // Iconos de FontAwesome
-
-import { GiHearts } from "react-icons/gi";  // Iconos de Game Icons
+  FaTimes,
+  FaHome,
+  FaHeart,
+  FaChartBar,
+  FaCalendarDay,
+  FaPlus // AÑADE ESTE ICONO
+} from "react-icons/fa";
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate(); // CREA EL NAVEGADOR
 
+  // Función para manejar el clic en "Registrar Emoción"
+  const handleRegistrarEmocion = () => {
+    navigate('/registrar-emocion');
+    setMenuOpen(false); // Cierra el menú móvil si está abierto
+  };
+
+  // Definir los enlaces de navegación
   const navLinks = [
-    { id: 1, title: "Inicio", icon: <FaBrain />, url: "/" },
-    { id: 2, title: "Registro Diario", icon: <GiHearts />, url: "/registro" },
-    { id: 3, title: "Estadísticas", icon: <FaChartLine />, url: "/estadisticas" },
-    { id: 4, title: "Calendario", icon: <FaCalendarAlt />, url: "/calendario" },
-    { id: 5, title: "Mi Perfil", icon: <FaUser />, url: "/perfil" },
+    { 
+      id: 1, 
+      title: "Inicio", 
+      icon: <FaHome />, 
+      url: "/",
+      activeIcon: "❤️"
+    },
+    { 
+      id: 2, 
+      title: "Registro Diario", 
+      icon: <FaHeart />, 
+      url: "/registro",
+      activeIcon: "❤️"
+    },
+    { 
+      id: 3, 
+      title: "Estadísticas", 
+      icon: <FaChartBar />, 
+      url: "/estadisticas",
+      activeIcon: "📅"
+    },
+    { 
+      id: 4, 
+      title: "Calendario", 
+      icon: <FaCalendarDay />, 
+      url: "/calendario",
+      activeIcon: "🌐"
+    },
+    { 
+      id: 5, 
+      title: "Mi Perfil", 
+      icon: <FaUser />, 
+      url: "/perfil",
+      activeIcon: "🏆"
+    },
   ];
 
+  // Verificar si un enlace está activo
+  const isActive = (path) => {
+    return location.pathname === path;
+  };
+
   return (
-    <nav className="bg-gradient-to-r from-blue-50 to-indigo-50 shadow-lg sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex justify-between items-center">
-          
-          {/* Logo y nombre */}
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex items-center gap-3"
-          >
-            <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-3 rounded-xl shadow-md">
-              <FaBrain className="text-white text-2xl" />
+    <nav className="navbar">
+      <div className="nav-container">
+        {/* Logo */}
+        <div className="logo">
+          <Link to="/" className="logo-link">
+            <div className="logo-icon">
+              <FaBrain className="brain-icon" />
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-800">EmoRegistro</h1>
-              <p className="text-xs text-gray-600">Tu bienestar académico</p>
+            <div className="logo-text">
+              <h1>EmoRegistro</h1>
+              <p>Tu bienestar académico</p>
             </div>
-          </motion.div>
+          </Link>
+        </div>
 
-          {/* Navegación Desktop */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link, index) => (
-              <motion.a
-                key={link.id}
-                href={link.url}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-2 px-4 py-3 rounded-lg hover:bg-white hover:shadow-md transition-all duration-300 group"
-              >
-                <span className="text-blue-500 group-hover:text-purple-600 transition-colors">
-                  {link.icon}
-                </span>
-                <span className="font-medium text-gray-700 group-hover:text-gray-900">
-                  {link.title}
-                </span>
-              </motion.a>
-            ))}
-            
-            {/* Botón CTA */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="ml-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition-shadow"
+        {/* Navegación Desktop */}
+        <div className="nav-links-desktop">
+          {navLinks.map((link) => (
+            <Link 
+              key={link.id} 
+              to={link.url} 
+              className={`nav-link ${isActive(link.url) ? 'active' : ''}`}
+              onClick={() => setMenuOpen(false)}
             >
-              Registrar Emoción
-            </motion.button>
-          </div>
-
-          {/* Botón menú móvil */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-2xl text-gray-700 p-2"
+              <span className="nav-icon">
+                {isActive(link.url) ? link.activeIcon : link.icon}
+              </span>
+              <span className="nav-text">{link.title}</span>
+            </Link>
+          ))}
+          
+          {/* Botón CTA - ACTUALIZADO CON onClick */}
+          <button 
+            className="cta-button"
+            onClick={handleRegistrarEmocion}
           >
-            {menuOpen ? <FaTimes /> : <FaBars />}
+            <FaPlus className="cta-icon" />
+            Registrar Emoción
           </button>
         </div>
 
-        {/* Menú Móvil */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden mt-4 bg-white rounded-xl shadow-lg overflow-hidden"
-            >
-              {navLinks.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  className="flex items-center gap-3 px-6 py-4 border-b last:border-b-0 hover:bg-blue-50 transition-colors"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className="text-blue-500">{link.icon}</span>
-                  <span className="font-medium text-gray-700">{link.title}</span>
-                </a>
-              ))}
-              <div className="p-4">
-                <button className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 rounded-lg font-semibold">
-                  Registrar Emoción Hoy
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Botón menú móvil */}
+        <button 
+          className="menu-toggle" 
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
       </div>
+
+      {/* Menú Móvil */}
+      {menuOpen && (
+        <div className="nav-menu-mobile">
+          {navLinks.map((link) => (
+            <Link 
+              key={link.id} 
+              to={link.url} 
+              className={`nav-link-mobile ${isActive(link.url) ? 'active' : ''}`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="nav-icon-mobile">
+                {isActive(link.url) ? link.activeIcon : link.icon}
+              </span>
+              <span className="nav-text-mobile">{link.title}</span>
+              {isActive(link.url) && <span className="active-indicator">•</span>}
+            </Link>
+          ))}
+          
+          <div className="mobile-cta">
+            <button 
+              className="cta-button-mobile"
+              onClick={handleRegistrarEmocion}
+            >
+              <FaPlus className="cta-icon-mobile" />
+              Registrar Emoción Hoy
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };
